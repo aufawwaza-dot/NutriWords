@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriWord - Cegah Stunting</title>
+    <style>
+        /* CSS UNTUK TAMPILAN YANG ASYIK & CERIA */
+        :root {
+            --primary-color: #4CAF50; /* Hijau Segar */
+            --secondary-color: #FF9800; /* Orange Ceria */
+            --bg-color: #e0f7fa; /* Biru Muda Langit */
+            --text-color: #333;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            background-image: linear-gradient(135deg, #e0f7fa 0%, #81d4fa 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        #clue-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        #word-display {
+            font-size: 2.5rem;
+            letter-spacing: 10px;
+            margin-bottom: 20px;
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        #input-area {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 1.2rem;
+            width: 50px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-left: 10px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #stats-area {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .stat-box {
+            background: #eee;
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        /* STYLING POPUP FAKTA (MODAL) */
+        #fact-modal {
+            display: none; /* Sembunyi secara default */
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            border: 5px solid var(--primary-color);
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .fact-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        #correct-word-reveal {
+            font-weight: bold;
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 500px) {
+            h1 { font-size: 1.5rem; }
+            #word-display { font-size: 1.8rem; letter-spacing: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>NutriWord 🍎</h1>
+        <div class="subtitle">Tebak Kata Sehat, Cegah Stunting!</div>
+
+        <div id="stats-area">
+            <div class="stat-box">Skor: <span id="score">0</span></div>
+            <div class="stat-box">Sisa Nyawa: <span id="lives">6</span></div>
+        </div>
+
+        <div id="clue-box">Clue muncul di sini...</div>
+        
+        <div id="word-display">_ _ _ _ _</div>
+
+        <div id="input-area">
+            <input type="text" id="guess-input" maxlength="1" autocomplete="off">
+            <button id="guess-btn">Tebak!</button>
+        </div>
+
+        <div id="used-letters">Huruf dipakai: -</div>
+    </div>
+
+    <div id="fact-modal">
+        <div class="modal-content">
+            <h2>HORE! BENAR 🎉</h2>
+            <p>Kata kuncinya adalah: <span id="correct-word-reveal">KATA</span></p>
+            <hr>
+            <p class="fact-text" id="fact-content">Fakta kesehatan akan muncul di sini...</p>
+            <button onclick="closeModal()">Lanjut Kata Berikutnya</button>
+        </div>
+    </div>
+
+    <script>
+        // DATA GAME (KATA, CLUE, FAKTA)
+        const nutriData = [
+            {
+                kata: "PROTEIN",
+                clue: "Zat pembangun tubuh, banyak terdapat di telur dan ikan.",
+                fakta: "<b>Penting!</b> Protein hewani (telur, ikan, daging, susu) sangat efektif mencegah stunting pada anak karena mengandung asam amino esensial yang lengkap."
+            },
+            {
+                kata: "POSYANDU",
+                clue: "Tempat rutin menimbang badan dan ukur tinggi balita tiap bulan.",
+                fakta: "Rutin ke Posyandu membantu Ibu memantau pertumbuhan anak. Jika grafik timbangan datar atau turun, bisa dideteksi dini agar tidak menjadi stunting."
+            },
+            {
+                kata: "SANITASI",
+                clue: "Kebersihan lingkungan, akses air bersih, dan jamban sehat.",
+                fakta: "Lingkungan kotor menyebabkan anak sering diare dan cacingan. Infeksi berulang ini menghambat penyerapan gizi, sehingga memicu stunting."
+            },
+            {
+                kata: "EKSLUSIF",
+                clue: "Jenis ASI yang diberikan hanya sampai bayi usia 6 bulan (tanpa makanan lain).",
+                fakta: "ASI Eksklusif memberikan kekebalan tubuh alami dan nutrisi sempurna bagi bayi di awal kehidupan untuk mencegah gizi buruk."
+            },
+            {
+                kata: "ANEMIA",
+                clue: "Kondisi kurang darah pada Ibu Hamil, bikin pusing dan lemas.",
+                fakta: "Ibu hamil harus minum Tablet Tambah Darah (TTD) agar tidak anemia. Anemia berisiko menyebabkan bayi lahir prematur atau berat rendah, yang rentan stunting."
+            }
+        ];
+
+        // VARIABEL STATE GAME
+        let currentWordData;
+        let guessedLetters = [];
+        let lives = 6;
+        let score = 0;
+        let currentWordIndex = 0;
+        let displayedWord = [];
+
+        // ELEMEN HTML
+        const wordDisplayEl = document.getElementById('word-display');
+        const clueBoxEl = document.getElementById('clue-box');
+        const livesEl = document.getElementById('lives');
+        const scoreEl = document.getElementById('score');
+        const usedLettersEl = document.getElementById('used-letters');
+        const guessInputEl = document.getElementById('guess-input');
+        const guessBtnEl = document.getElementById('guess-btn');
+        const factModalEl = document.getElementById('fact-modal');
+        const factContentEl = document.getElementById('fact-content');
+        const correctWordRevealEl = document.getElementById('correct-word-reveal');
+
+        // FUNGSI MEMULAI KATA BARU
+        function initWord() {
+            if (currentWordIndex >= nutriData.length) {
+                alert(`Game Selesai! Skor akhir kamu: ${score}/${nutriData.length}\nTerima kasih sudah belajar tentang Stunting!`);
+                currentWordIndex = 0; // Reset atau arahkan ke halaman lain
+                score = 0;
+                location.reload(); 
+                return;
+            }
+
+            currentWordData = nutriData[currentWordIndex];
+            guessedLetters = [];
+            lives = 6;
+            displayedWord = Array(currentWordData.kata.length).fill("_");
+
+            updateUI();
+        }
+
+        // FUNGSI UPDATE TAMPILAN
+        function updateUI() {
+            wordDisplayEl.textContent = displayedWord.join(" ");
+            clueBoxEl.textContent = `Clue: ${currentWordData.clue}`;
+            livesEl.textContent = lives;
+            scoreEl.textContent = score;
+            usedLettersEl.textContent = `Huruf dipakai: ${guessedLetters.join(", ")}`;
+            guessInputEl.value = "";
+            guessInputEl.focus();
+        }
+
+        // FUNGSI MENANGANI TEBAKAN
+        function handleGuess() {
+            const guess = guessInputEl.value.toUpperCase();
+
+            if (!guess || !/[A-Z]/.test(guess) || guessedLetters.includes(guess)) {
+                guessInputEl.value = "";
+                return;
+            }
+
+            guessedLetters.push(guess);
+
+            if (currentWordData.kata.includes(guess)) {
+                // Benar
+                for (let i = 0; i < currentWordData.kata.length; i++) {
+                    if (currentWordData.kata[i] === guess) {
+                        displayedWord[i] = guess;
+                    }
+                }
+            } else {
+                // Salah
+                lives--;
+            }
+
+            updateUI();
+            checkGameStatus();
+        }
+
+        // FUNGSI CEK MENANG/KALAH
+        function checkGameStatus() {
+            if (!displayedWord.includes("_")) {
+                // MENANG KATA INI
+                score++;
+                scoreEl.textContent = score;
+                showFact();
+            } else if (lives <= 0) {
+                // KALAH KATA INI
+                alert(`Sayang sekali! Nyawa habis. Jawabannya adalah: ${currentWordData.kata}`);
+                currentWordIndex++;
+                initWord();
+            }
+        }
+
+        // FUNGSI TAMPILKAN MODAL FAKTA
+        function showFact() {
+            correctWordRevealEl.textContent = currentWordData.kata;
+            factContentEl.innerHTML = currentWordData.fakta;
+            factModalEl.style.display = "flex";
+            guessBtnEl.disabled = true; // Disable tombol agar tidak input saat modal buka
+        }
+
+        // FUNGSI TUTUP MODAL & LANJUT
+        function closeModal() {
+            factModalEl.style.display = "none";
+            guessBtnEl.disabled = false;
+            currentWordIndex++;
+            initWord();
+        }
+
+        // EVENT LISTENERS
+        guessBtnEl.addEventListener('click', handleGuess);
+        guessInputEl.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleGuess();
+            }
+        });
+
+        // JALANKAN GAME PERTAMA KALI
+        initWord();
+
+    </script>
+</body>
+</html>
